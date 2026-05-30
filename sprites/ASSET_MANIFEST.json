@@ -1,0 +1,183 @@
+{
+  "version": "1.2",
+  "generated": "2026-05-30",
+  "notes": "v1.2 — characters re-rendered with Hades-style painted shading (supersampled soft edges, top rim-light, gradient volume) + grounded movement (two-layer contact shadow, foot-plant, weight-shift tilt) and stronger per-character silhouettes. Frame sizes/counts/fps UNCHANGED from v1.1. Enemies/bosses/pickups untouched. See handoff/CHARACTER_REDESIGN.md.",
+  "frameSize": {
+    "character": [96, 96],
+    "enemy_normal": [64, 64],
+    "enemy_boss": [96, 96],
+    "pickup": [24, 24]
+  },
+  "characters": {
+    "riven_scar": {
+      "type": "character",
+      "colors": { "primary": "#CC2222", "secondary": "#1A1A1A", "glow": "#FF4444" },
+      "animations": {
+        "idle":  { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":  { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "dodge": { "frames": 6,  "fps": 12, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "hit":   { "frames": 4,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 384  },
+        "death": { "frames": 8,  "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 768  }
+      }
+    },
+    "blood_architect": {
+      "type": "character",
+      "colors": { "primary": "#AA00FF", "secondary": "#2D004D", "glow": "#CC44FF" },
+      "animations": {
+        "idle":  { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":  { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "dodge": { "frames": 6,  "fps": 12, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "hit":   { "frames": 4,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 384  },
+        "death": { "frames": 8,  "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 768  }
+      }
+    },
+    "phantom_note": {
+      "type": "character",
+      "colors": { "primary": "#0088FF", "secondary": "#1A1A3A", "glow": "#00CCFF" },
+      "animations": {
+        "idle":  { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":  { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "dodge": { "frames": 6,  "fps": 12, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "hit":   { "frames": 4,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 384  },
+        "death": { "frames": 8,  "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 768  }
+      }
+    },
+    "void_walker": {
+      "type": "character",
+      "colors": { "primary": "#00FFAA", "secondary": "#002A1A", "glow": "#44FFCC" },
+      "animations": {
+        "idle":  { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":  { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "dodge": { "frames": 6,  "fps": 12, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "hit":   { "frames": 4,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 384  },
+        "death": { "frames": 8,  "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 768  }
+      }
+    }
+  },
+  "enemies": {
+    "slime": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "skeleton": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "archer": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "mage": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "knight": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "ghost": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "bomber": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "add": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "shield_bearer": {
+      "type": "enemy_normal",
+      "animations": {
+        "idle":   { "frames": 4, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 256 },
+        "walk":   { "frames": 6, "fps": 12, "loop": true,  "frameSize": [64,64], "stripWidth": 384 },
+        "attack": { "frames": 6, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 384 },
+        "hit":    { "frames": 4, "fps": 15, "loop": false, "frameSize": [64,64], "stripWidth": 256 },
+        "death":  { "frames": 6, "fps": 10, "loop": false, "frameSize": [64,64], "stripWidth": 384 }
+      }
+    },
+    "dark_knight": {
+      "type": "enemy_boss",
+      "animations": {
+        "idle":   { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":   { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "attack": { "frames": 8,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 768  },
+        "hit":    { "frames": 6,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "death":  { "frames": 16, "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 1536 }
+      }
+    },
+    "fire_demon": {
+      "type": "enemy_boss",
+      "animations": {
+        "idle":   { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":   { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "attack": { "frames": 8,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 768  },
+        "hit":    { "frames": 6,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "death":  { "frames": 16, "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 1536 }
+      }
+    },
+    "ice_golem": {
+      "type": "enemy_boss",
+      "animations": {
+        "idle":   { "frames": 6,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 576  },
+        "walk":   { "frames": 8,  "fps": 12, "loop": true,  "frameSize": [96,96], "stripWidth": 768  },
+        "attack": { "frames": 8,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 768  },
+        "hit":    { "frames": 6,  "fps": 15, "loop": false, "frameSize": [96,96], "stripWidth": 576  },
+        "death":  { "frames": 16, "fps": 10, "loop": false, "frameSize": [96,96], "stripWidth": 1536 }
+      }
+    }
+  },
+  "pickups": {
+    "xp_orb": { "frames": 8, "fps": 12, "loop": true,  "frameSize": [24,24], "stripWidth": 192 },
+    "soul":    { "frames": 6, "fps": 12, "loop": true,  "frameSize": [24,24], "stripWidth": 144 }
+  }
+}

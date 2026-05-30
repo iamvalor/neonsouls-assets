@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HUD Icons — Integration Handoff</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:    #05050A;--bg2:#0B0B14;--bg3:#14141F;--bg4:#181826;
+  --cyan:  #00FFFF;--purple:#B300FF;--pink:#FF00AA;
+  --red:   #FF3333;--green:#33FF99;--yellow:#FFCC00;--gold:#FFAA00;
+  --text:  #EDEDFF;--dim:#8A8AA8;--fade:#5E5E78;
+  --hair:  rgba(255,255,255,0.06);--hlit:rgba(0,255,255,0.14);
+  --mono: 'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;}
+body{background:radial-gradient(900px 600px at 10% 0%,rgba(0,255,255,0.04),transparent 60%),radial-gradient(700px 500px at 90% 30%,rgba(179,0,255,0.04),transparent 60%),var(--bg);}
+
+/* Layout */
+.wrap{max-width:1400px;margin:0 auto;padding:48px 48px 100px;}
+
+/* Header */
+.top-tag{font-size:10px;letter-spacing:.32em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.top-tag::before{content:"";width:8px;height:8px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);border-radius:1px;flex-shrink:0;}
+h1{font-size:44px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px;line-height:1.1;}
+h1 .ac{color:var(--cyan);}
+.lede{font-size:13px;color:var(--dim);max-width:780px;line-height:1.65;margin:0 0 8px;}
+.lede code{color:var(--cyan);background:rgba(0,255,255,0.07);padding:1px 6px;border-radius:2px;}
+
+/* Section */
+.sec{margin-top:80px;}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--hair);padding-bottom:16px;margin-bottom:30px;}
+.sec-head h2{font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:var(--cyan);font-weight:700;display:flex;gap:14px;align-items:center;}
+.sec-head h2 .n{color:var(--fade);font-weight:400;}
+.sec-head .meta{font-size:10px;letter-spacing:.2em;color:var(--fade);text-transform:uppercase;}
+.sec h3{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin:0 0 18px;font-weight:600;}
+
+/* Icon grid */
+.icon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.icon-grid.wpn{grid-template-columns:repeat(4,1fr);}
+.icon-grid.pickup{grid-template-columns:repeat(2,minmax(0,420px));gap:16px;}
+.icon-card{background:var(--bg4);border:1px solid var(--hair);border-radius:6px;padding:16px 14px 12px;position:relative;transition:border-color .18s,transform .18s;}
+.icon-card:hover{border-color:var(--hlit);transform:translateY(-2px);}
+.icon-card::before{content:"";position:absolute;top:7px;right:7px;width:12px;height:12px;border-top:1px solid var(--cyan);border-right:1px solid var(--cyan);opacity:.4;}
+.icon-stage{background:#0a0a10;height:88px;border-radius:4px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid rgba(255,255,255,0.03);position:relative;overflow:hidden;}
+.icon-stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,0.015) 0 1px,transparent 1px 3px);pointer-events:none;}
+.icon-stage.tall{height:136px;}
+.icon-stage svg{width:54px;height:54px;}
+.icon-stage svg.big{width:76px;height:76px;}
+.icon-name{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin:0 0 2px;}
+.icon-sub{font-size:8px;color:var(--fade);letter-spacing:.1em;text-transform:uppercase;}
+.icon-id{position:absolute;bottom:10px;right:12px;font-size:8px;letter-spacing:.12em;color:var(--fade);}
+
+/* HUD mockup */
+.hud-shell{background:var(--bg4);border:1px solid var(--hair);border-radius:8px;padding:20px;margin-top:24px;}
+.hud-frame{position:relative;width:100%;aspect-ratio:20/9;background:linear-gradient(180deg,#14202a 0%,#0c1014 60%,#0a0a0f 100%);border-radius:4px;overflow:hidden;}
+.hud-frame::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 30% 70%,rgba(120,60,180,.18),transparent 60%),radial-gradient(50% 70% at 80% 40%,rgba(0,200,200,.10),transparent 60%);}
+.hud-frame::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:48px 48px;mask:radial-gradient(ellipse 70% 60% at center,#000,transparent 95%);}
+
+/* HUD elements inside frame */
+.hud-layer{position:absolute;inset:0;z-index:5;padding:16px 20px;}
+.hud-tl{position:absolute;top:16px;left:20px;display:flex;flex-direction:column;gap:7px;width:300px;}
+.bar-row{display:flex;align-items:center;gap:7px;}
+.bar-icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.bar-icon svg{width:20px;height:20px;}
+.bar{flex:1;height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08);border-radius:2px;overflow:hidden;position:relative;}
+.bar .fill{height:100%;background:var(--g);box-shadow:0 0 7px var(--sh);}
+.bar .ticks{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.4) 0 1px,transparent 1px 16px);}
+.bar-label{font-size:8px;color:var(--dim);letter-spacing:.1em;width:56px;text-align:right;}
+.wpn-row{display:flex;gap:5px;margin-top:5px;}
+.wpn-slot{width:42px;height:42px;background:rgba(0,0,0,.55);border:1px solid var(--hlit);border-radius:3px;display:flex;align-items:center;justify-content:center;position:relative;}
+.wpn-slot.empty{border-style:dashed;opacity:.4;}
+.wpn-slot svg{width:27px;height:27px;}
+.wpn-slot .lv{position:absolute;bottom:1px;right:3px;font-size:7px;color:var(--cyan);letter-spacing:.04em;}
+.hud-tr{position:absolute;top:16px;right:20px;display:flex;flex-direction:column;align-items:flex-end;gap:9px;}
+.wave-num{display:flex;align-items:baseline;gap:7px;}
+.wave-num .lbl{font-size:9px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;}
+.wave-num .n{font-size:26px;font-weight:700;color:var(--cyan);text-shadow:0 0 14px rgba(0,255,255,.5);}
+.wave-num .sep{color:var(--fade);}
+.wave-num .tot{font-size:13px;color:var(--dim);}
+.biome{font-size:8px;letter-spacing:.28em;color:rgba(179,0,255,.7);text-transform:uppercase;}
+.timer{font-size:10px;letter-spacing:.18em;color:var(--dim);display:flex;align-items:center;gap:5px;}
+.timer::before{content:"";width:5px;height:5px;background:var(--pink);border-radius:50%;box-shadow:0 0 7px var(--pink);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.up-row{display:flex;gap:4px;margin-top:3px;}
+.up-slot{width:20px;height:20px;background:rgba(0,0,0,.55);border:1px solid var(--hlit);border-radius:2px;display:flex;align-items:center;justify-content:center;}
+.up-slot svg{width:12px;height:12px;}
+.up-slot.empty{border-style:dashed;opacity:.3;}
+.up-slot.gold{border-color:var(--gold);box-shadow:0 0 6px rgba(255,170,0,.4);}
+.up-slot.pur{border-color:var(--purple);}
+.hud-br{position:absolute;right:28px;bottom:28px;}
+.dodge-btn{width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(0,255,255,.15),rgba(0,255,255,.02) 70%);border:2px solid var(--cyan);box-shadow:0 0 24px rgba(0,255,255,.25),inset 0 0 16px rgba(0,255,255,.15);display:flex;align-items:center;justify-content:center;}
+.dodge-btn svg{width:42px;height:42px;}
+.hud-bl{position:absolute;left:32px;bottom:32px;}
+.joystick{width:90px;height:90px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.15);background:rgba(0,0,0,.25);position:relative;}
+.joystick::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.25);}
+.dmg{position:absolute;font-weight:700;pointer-events:none;}
+.dmg.crit{color:var(--yellow);font-size:2.2vw;text-shadow:0 0 12px rgba(255,204,0,.8);top:36%;left:30%;transform:rotate(-6deg);}
+.dmg.normal{color:var(--text);font-size:1.4vw;top:52%;left:62%;}
+.dmg.phit{color:var(--red);font-size:1.7vw;text-shadow:0 0 10px rgba(255,51,51,.8);top:62%;left:44%;}
+.ent{position:absolute;border-radius:50%;pointer-events:none;}
+.player{width:32px;height:32px;left:50%;top:54%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(0,255,255,.5),rgba(0,255,255,.05) 70%);border:1.5px solid rgba(0,255,255,.8);box-shadow:0 0 16px rgba(0,255,255,.5);}
+.en{width:22px;height:22px;background:radial-gradient(circle,rgba(255,51,51,.5),rgba(255,51,51,.05) 70%);border:1.5px solid rgba(255,51,51,.6);}
+.en.a{left:26%;top:38%}.en.b{left:67%;top:46%}.en.c{left:39%;top:68%;width:16px;height:16px}
+.hud-foot{position:absolute;bottom:12px;left:16px;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.16);z-index:1;}
+
+/* Callout annotations */
+.cal-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);transform:translate(-50%,-50%);z-index:7;}
+.cal-line{position:absolute;background:rgba(0,255,255,.5);z-index:6;}
+.callout{position:absolute;font-size:9px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase;z-index:7;white-space:nowrap;background:rgba(8,8,14,.88);padding:3px 8px;border:1px solid rgba(0,255,255,.28);border-radius:2px;}
+.callout .sub{color:var(--dim);margin-left:6px;letter-spacing:.1em;}
+
+/* Spec grid */
+.spec-grid{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:24px;}
+.spec-block{background:var(--bg4);border:1px solid var(--hair);border-radius:6px;padding:20px 22px;}
+.spec-block h4{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin:0 0 12px;font-weight:700;}
+.spec-block ul{margin:0;padding:0;list-style:none;font-size:12px;color:var(--dim);line-height:1.7;}
+.spec-block li{padding:1px 0;}
+.spec-block li code{background:rgba(0,255,255,.08);color:var(--cyan);padding:1px 5px;border-radius:2px;}
+.spec-block li b{color:var(--text);}
+
+/* Patch table */
+.patch-table{width:100%;border-collapse:collapse;font-size:11px;}
+.patch-table th,.patch-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--hair);color:var(--dim);}
+.patch-table th{color:var(--fade);font-weight:500;letter-spacing:.16em;text-transform:uppercase;font-size:9px;}
+.patch-table td.file{color:var(--cyan);}
+.patch-table td.fn{color:var(--text);font-weight:600;}
+.patch-table td.desc{color:var(--dim);font-size:10px;line-height:1.5;}
+.tag{display:inline-block;font-size:8px;letter-spacing:.1em;padding:2px 7px;border-radius:2px;text-transform:uppercase;}
+.tag.new{background:rgba(51,255,153,.12);color:var(--green);border:1px solid rgba(51,255,153,.25);}
+.tag.mod{background:rgba(0,255,255,.10);color:var(--cyan);border:1px solid rgba(0,255,255,.22);}
+.tag.nop{background:rgba(255,255,255,.05);color:var(--dim);border:1px solid rgba(255,255,255,.10);}
+
+/* Sizes row */
+.sizes{display:flex;align-items:center;gap:24px;padding:16px 20px;background:var(--bg4);border:1px dashed rgba(0,255,255,.14);border-radius:6px;margin-top:20px;}
+.sizes .lbl{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-right:6px;}
+.sizes .col{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.sizes .col .px{font-size:8px;color:var(--fade);letter-spacing:.12em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<div class="top-tag">HANDOFF · HUD &amp; ICON INTEGRATION</div>
+<h1>HUD <span class="ac">//</span> ICONS</h1>
+<p class="lede">All 18 icons from <code>HUD&nbsp;&amp;&nbsp;Icons.html</code> extracted, annotated, and mapped to their Kotlin identifiers. Three patches to apply: <code>HealthBar.kt</code> (icon prefix), <code>GameScreen.kt</code> (weapon slots + damage numbers + XP orb), and the new <code>Icons.kt</code>. Zero gameplay edits.</p>
+
+<!-- ── 01 STAT ICONS ──────────────────────────────────────────────────────── -->
+<div class="sec">
+  <div class="sec-head">
+    <h2><span class="n">01</span> Stat Icons</h2>
+    <span class="meta">10 icons · 22px HUD bars · 32px pause panel · 64 viewBox</span>
+  </div>
+  <h3>Used in HealthBar, StaminaBar, PauseStatsPanel</h3>
+
+  <div class="icon-grid">
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gr"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g filter="url(#gr)">
+            <path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,51,51,0.10)"/>
+            <path d="M22 24 L28 30 L26 36" stroke="#FF3333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#FF3333">Health</div>
+      <div class="icon-sub">drawHealthIcon</div>
+      <div class="icon-id">#FF3333</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gg"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g filter="url(#gg)">
+            <path d="M36 8 L18 34 L28 34 L24 56 L46 28 L34 28 L40 8 Z" stroke="#33FF99" stroke-width="2.5" stroke-linejoin="round" fill="rgba(51,255,153,0.10)"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#33FF99">Stamina</div>
+      <div class="icon-sub">drawStaminaIcon</div>
+      <div class="icon-id">#33FF99</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gc"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g filter="url(#gc)">
+            <path d="M32 6 L36 10 L36 42 L32 46 L28 42 L28 10 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/>
+            <line x1="20" y1="42" x2="44" y2="42" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="32" y1="42" x2="32" y2="56" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="58" r="2.5" stroke="#00FFFF" stroke-width="2"/>
+            <line x1="32" y1="14" x2="32" y2="36" stroke="#00FFFF" stroke-width="1" opacity="0.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Damage</div>
+      <div class="icon-sub">drawDamageIcon</div>
+      <div class="icon-id">#00FFFF</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <path d="M18 52 L46 24 L54 16 L50 26 L22 54 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.12)"/>
+            <line x1="14" y1="48" x2="24" y2="58" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M10 38 Q20 32 30 32" stroke="#00FFFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+            <path d="M8 28 Q18 22 28 22" stroke="#00FFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M10 18 Q20 14 28 14" stroke="#00FFFF" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.28"/>
+            <circle cx="52" cy="18" r="2" fill="#00FFFF"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Atk Speed</div>
+      <div class="icon-sub">drawAttackSpeedIcon</div>
+      <div class="icon-id">#00FFFF</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gg)">
+            <path d="M14 38 L14 16 L26 16 L26 28 L42 28 L50 38 L50 48 L14 48 Z" stroke="#33FF99" stroke-width="2.5" stroke-linejoin="round" fill="rgba(51,255,153,0.08)"/>
+            <line x1="18" y1="48" x2="18" y2="54" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="30" y1="48" x2="30" y2="54" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="42" y1="48" x2="42" y2="54" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="56" y1="22" x2="60" y2="22" stroke="#33FF99" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <line x1="54" y1="30" x2="60" y2="30" stroke="#33FF99" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#33FF99">Move Spd</div>
+      <div class="icon-sub">drawMoveSpeedIcon</div>
+      <div class="icon-id">#33FF99</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <path d="M16 14 L16 36 Q16 50 32 50 Q48 50 48 36 L48 14 L40 14 L40 36 Q40 42 32 42 Q24 42 24 36 L24 14 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.06)"/>
+            <rect x="16" y="14" width="8" height="8" fill="#FF3333" stroke="#FF3333" stroke-width="2"/>
+            <rect x="40" y="14" width="8" height="8" fill="#00FFFF" stroke="#00FFFF" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Pickup Rng</div>
+      <div class="icon-sub">drawPickupRangeIcon</div>
+      <div class="icon-id">#00FFFF</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gy"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g filter="url(#gy)">
+            <circle cx="32" cy="32" r="20" stroke="#FFCC00" stroke-width="2.5" fill="none"/>
+            <circle cx="32" cy="32" r="12" stroke="#FFCC00" stroke-width="2" fill="none" opacity="0.7"/>
+            <circle cx="32" cy="32" r="4" fill="#FFCC00"/>
+            <line x1="32" y1="6" x2="32" y2="14" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="58" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="6" y1="32" x2="14" y2="32" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="50" y1="32" x2="58" y2="32" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#FFCC00">Crit Chance</div>
+      <div class="icon-sub">drawCritChanceIcon</div>
+      <div class="icon-id">#FFCC00</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gy)">
+            <path d="M32 6 L36 26 L56 32 L36 38 L32 58 L28 38 L8 32 L28 26 Z" stroke="#FFCC00" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,204,0,0.12)"/>
+            <circle cx="32" cy="32" r="3" fill="#FFCC00"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#FFCC00">Crit Damage</div>
+      <div class="icon-sub">drawCritDamageIcon</div>
+      <div class="icon-id">#FFCC00</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gp"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g filter="url(#gp)">
+            <path d="M32 6 L48 22 L40 56 L24 56 L16 22 Z" stroke="#B300FF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(179,0,255,0.15)"/>
+            <line x1="16" y1="22" x2="48" y2="22" stroke="#B300FF" stroke-width="2" opacity="0.8"/>
+            <line x1="32" y1="6" x2="32" y2="56" stroke="#B300FF" stroke-width="1.5" opacity="0.5"/>
+            <line x1="24" y1="22" x2="32" y2="6" stroke="#B300FF" stroke-width="1.5" opacity="0.5"/>
+            <line x1="40" y1="22" x2="32" y2="6" stroke="#B300FF" stroke-width="1.5" opacity="0.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#B300FF">XP Bonus</div>
+      <div class="icon-sub">drawXpBonusIcon</div>
+      <div class="icon-id">#B300FF</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <path d="M10 16 L24 32 L10 48" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.25"/>
+            <path d="M22 16 L36 32 L22 48" stroke="#00FFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/>
+            <path d="M34 12 L52 32 L34 52" stroke="#00FFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/>
+            <line x1="4" y1="32" x2="10" y2="32" stroke="#00FFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Dodge</div>
+      <div class="icon-sub">drawDodgeIcon</div>
+      <div class="icon-id">#00FFFF</div>
+    </div>
+
+  </div>
+
+  <!-- Size scale -->
+  <div class="sizes">
+    <span class="lbl">Scales cleanly to any size</span>
+    <div class="col"><svg width="14" height="14" viewBox="0 0 64 64" fill="none"><path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="3" stroke-linejoin="round" fill="rgba(255,51,51,0.1)"/></svg><div class="px">14PX</div></div>
+    <div class="col"><svg width="20" height="20" viewBox="0 0 64 64" fill="none"><path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="2.8" stroke-linejoin="round" fill="rgba(255,51,51,0.1)"/></svg><div class="px">20PX</div></div>
+    <div class="col"><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,51,51,0.1)"/></svg><div class="px">32PX</div></div>
+    <div class="col"><svg width="48" height="48" viewBox="0 0 64 64" fill="none"><path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,51,51,0.1)"/></svg><div class="px">48PX</div></div>
+    <div class="col"><svg width="72" height="72" viewBox="0 0 64 64" fill="none"><path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,51,51,0.1)"/></svg><div class="px">72PX</div></div>
+  </div>
+</div>
+
+<!-- ── 02 WEAPON ICONS ─────────────────────────────────────────────────────── -->
+<div class="sec">
+  <div class="sec-head">
+    <h2><span class="n">02</span> Weapon Icons</h2>
+    <span class="meta">8 weapons · 42px HUD slots · 64px upgrade cards</span>
+  </div>
+  <h3>Used in WeaponSlotsRow + UpgradeScreen cards</h3>
+  <div class="icon-grid wpn">
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <path d="M32 4 L37 8 L37 44 L32 50 L27 44 L27 8 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/>
+            <line x1="16" y1="44" x2="48" y2="44" stroke="#00FFFF" stroke-width="3" stroke-linecap="round"/>
+            <rect x="29" y="44" width="6" height="14" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.15)"/>
+            <line x1="32" y1="10" x2="32" y2="40" stroke="#00FFFF" stroke-width="1" opacity="0.6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Protocol: Hollow</div>
+      <div class="icon-sub">drawWeaponGreatsword</div>
+      <div class="icon-id">GREATSWORD</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <line x1="10" y1="54" x2="44" y2="20" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="40" y="14" width="14" height="10" transform="rotate(-45 47 19)" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.15)"/>
+            <line x1="8" y1="56" x2="14" y2="50" stroke="#00FFFF" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="42" r="1.5" fill="#00FFFF"/><circle cx="30" cy="34" r="1.5" fill="#00FFFF"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Needle.dll</div>
+      <div class="icon-sub">drawWeaponNeedle</div>
+      <div class="icon-id">NEEDLE_DLL</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gp)">
+            <rect x="6" y="26" width="16" height="12" stroke="#B300FF" stroke-width="2.5" fill="rgba(179,0,255,0.15)"/>
+            <line x1="22" y1="32" x2="56" y2="32" stroke="#B300FF" stroke-width="3" stroke-linecap="round"/>
+            <line x1="22" y1="32" x2="52" y2="32" stroke="#FF00AA" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+            <path d="M52 26 L60 32 L52 38 Z" stroke="#B300FF" stroke-width="2" stroke-linejoin="round" fill="rgba(179,0,255,0.3)"/>
+            <line x1="10" y1="22" x2="10" y2="18" stroke="#B300FF" stroke-width="2" stroke-linecap="round"/>
+            <line x1="18" y1="22" x2="18" y2="18" stroke="#B300FF" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#B300FF">Ghost Beam</div>
+      <div class="icon-sub">drawWeaponBeam</div>
+      <div class="icon-id">LASER_CANNON</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <circle cx="32" cy="32" r="6" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.25)"/>
+            <circle cx="32" cy="32" r="14" stroke="#00FFFF" stroke-width="2" fill="none" opacity="0.7" stroke-dasharray="3 2"/>
+            <circle cx="32" cy="32" r="22" stroke="#00FFFF" stroke-width="2" fill="none" opacity="0.45" stroke-dasharray="3 2"/>
+            <circle cx="32" cy="32" r="28" stroke="#00FFFF" stroke-width="1.5" fill="none" opacity="0.25"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Echo Wall</div>
+      <div class="icon-sub">drawWeaponEchoWall</div>
+      <div class="icon-id">FORCE_FIELD</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs><filter id="gpk"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g filter="url(#gpk)">
+            <path d="M32 6 L52 18 L52 42 L32 54 L12 42 L12 18 Z" stroke="#FF00AA" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,0,170,0.10)"/>
+            <path d="M32 18 L44 25 L44 37 L32 44 L20 37 L20 25 Z" stroke="#FF00AA" stroke-width="1.5" fill="none" opacity="0.6"/>
+            <circle cx="32" cy="14" r="1.8" fill="#FF00AA"/><circle cx="48" cy="22" r="1.8" fill="#FF00AA"/>
+            <circle cx="48" cy="40" r="1.8" fill="#FF00AA"/><circle cx="32" cy="48" r="1.8" fill="#FF00AA"/>
+            <circle cx="16" cy="40" r="1.8" fill="#FF00AA"/><circle cx="16" cy="22" r="1.8" fill="#FF00AA"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#FF00AA">Plague.exe</div>
+      <div class="icon-sub">drawWeaponPlague</div>
+      <div class="icon-id">VIRUS_STRIKE</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gg)">
+            <rect x="14" y="42" width="36" height="10" stroke="#33FF99" stroke-width="2.5" fill="rgba(51,255,153,0.10)"/>
+            <rect x="16" y="30" width="32" height="10" stroke="#33FF99" stroke-width="2.5" fill="rgba(51,255,153,0.15)"/>
+            <rect x="20" y="18" width="24" height="10" stroke="#33FF99" stroke-width="2.5" fill="rgba(51,255,153,0.20)"/>
+            <path d="M24 14 L32 6 L40 14" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="32" y1="8" x2="32" y2="16" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="20" cy="47" r="1.5" fill="#33FF99"/><circle cx="22" cy="35" r="1.5" fill="#33FF99"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#33FF99">Stack Overflow</div>
+      <div class="icon-sub">drawWeaponStack</div>
+      <div class="icon-id">DIGITAL_NECROSIS</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gpk)">
+            <circle cx="12" cy="20" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/>
+            <circle cx="32" cy="14" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/>
+            <circle cx="50" cy="32" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/>
+            <circle cx="28" cy="48" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/>
+            <path d="M14 20 L20 16 L24 22 L30 14 M35 14 L42 22 L46 18 L50 30 M48 33 L40 40 L34 36 L30 46" stroke="#FF00AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#FF00AA">Blood.hex</div>
+      <div class="icon-sub">drawWeaponChain</div>
+      <div class="icon-id">BLOOD_HEX</div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g filter="url(#gc)">
+            <path d="M10 54 L8 56 L18 50 L46 22 L52 12 L42 18 L14 46 L8 56 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/>
+            <circle cx="22" cy="50" r="1.5" fill="#00FFFF" opacity="0.7"/>
+            <circle cx="16" cy="56" r="1.2" fill="#00FFFF" opacity="0.5"/>
+            <circle cx="28" cy="48" r="1" fill="#00FFFF" opacity="0.4"/>
+            <line x1="48" y1="14" x2="44" y2="18" stroke="#00FFFF" stroke-width="1" opacity="0.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#00FFFF">Phantom Dagger</div>
+      <div class="icon-sub">drawWeaponDagger</div>
+      <div class="icon-id">THROWING_DAGGER</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 03 PICKUPS ─────────────────────────────────────────────────────────── -->
+<div class="sec">
+  <div class="sec-head">
+    <h2><span class="n">03</span> Pickup Visuals</h2>
+    <span class="meta">World-space · Canvas-native drawing · drawXpOrbGem / drawSoulFlame</span>
+  </div>
+  <div class="icon-grid pickup">
+
+    <div class="icon-card">
+      <div class="icon-stage tall">
+        <svg viewBox="0 0 64 64" width="88" height="88" fill="none">
+          <defs>
+            <radialGradient id="oh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFCC00" stop-opacity="0.6"/><stop offset="100%" stop-color="#FFCC00" stop-opacity="0"/></radialGradient>
+            <linearGradient id="of" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFEE88"/><stop offset="100%" stop-color="#FFAA00"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#oh)"/>
+          <g filter="url(#gy)">
+            <path d="M32 12 L48 26 L44 50 L20 50 L16 26 Z" stroke="#FFCC00" stroke-width="2.5" stroke-linejoin="round" fill="url(#of)"/>
+            <path d="M16 26 L48 26" stroke="#FFEE88" stroke-width="1.5"/>
+            <path d="M32 12 L32 50" stroke="#FFAA00" stroke-width="1" opacity="0.6"/>
+            <path d="M22 18 L28 22" stroke="#FFFFFF" stroke-width="1" opacity="0.75"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#FFCC00">XP Orb</div>
+      <div class="icon-sub">drawXpOrbGem(cx, cy, radius, pulse) · 2 Hz scale pulse · halo α=0.4</div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--fade);margin-top:10px;">
+        <span>FACE #FFCC00 → #FFAA00</span><span>GLOW BLUR 8px</span>
+      </div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-stage tall">
+        <svg viewBox="0 0 64 64" width="88" height="88" fill="none">
+          <defs>
+            <radialGradient id="sh" cx="50%" cy="60%" r="50%"><stop offset="0%" stop-color="#B300FF" stop-opacity="0.55"/><stop offset="100%" stop-color="#B300FF" stop-opacity="0"/></radialGradient>
+            <linearGradient id="sf" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#00FFFF"/><stop offset="60%" stop-color="#B300FF"/><stop offset="100%" stop-color="#FF00AA"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="38" r="28" fill="url(#sh)"/>
+          <g filter="url(#gp)">
+            <path d="M32 8 Q26 18 24 28 Q20 36 22 44 Q24 54 32 56 Q40 54 42 44 Q44 36 40 28 Q38 18 32 8 Z" stroke="#B300FF" stroke-width="2.5" stroke-linejoin="round" fill="url(#sf)"/>
+            <path d="M30 22 Q26 30 26 40 Q28 46 32 48" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <circle cx="20" cy="20" r="1.2" fill="#FF00AA" opacity="0.8"/>
+            <circle cx="44" cy="14" r="1.2" fill="#00FFFF" opacity="0.8"/>
+            <circle cx="48" cy="34" r="1" fill="#B300FF" opacity="0.6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="icon-name" style="color:#B300FF">Soul</div>
+      <div class="icon-sub">drawSoulFlame(cx, cy, radius, driftY, sway) · Y-drift · sway · sparks</div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--fade);margin-top:10px;">
+        <span>FLAME CYAN → PURPLE → PINK</span><span>GLOW BLUR 10px</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 04 DAMAGE NUMBERS ──────────────────────────────────────────────────── -->
+<div class="sec">
+  <div class="sec-head">
+    <h2><span class="n">04</span> Damage Numbers</h2>
+    <span class="meta">Updated in drawDamageNumber · GameScreen.kt</span>
+  </div>
+  <div style="background:var(--bg4);border:1px solid var(--hair);border-radius:6px;padding:28px 32px;display:flex;align-items:flex-end;gap:48px;position:relative;overflow:hidden;min-height:120px;">
+    <div style="background:#060610;position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:40px 40px;"></div>
+    <div style="position:relative;text-align:center;">
+      <div style="font-family:var(--mono);font-weight:700;font-size:42px;color:#FFCC00;text-shadow:0 0 14px rgba(255,204,0,0.85);transform:rotate(-6deg);display:inline-block;">347!</div>
+      <div style="font-size:9px;letter-spacing:.2em;color:var(--fade);margin-top:8px;text-transform:uppercase;">Crit · Yellow · 28sp · −6° · glow</div>
+    </div>
+    <div style="position:relative;text-align:center;">
+      <div style="font-family:var(--mono);font-weight:700;font-size:28px;color:#EDEDFF;display:inline-block;">42</div>
+      <div style="font-size:9px;letter-spacing:.2em;color:var(--fade);margin-top:8px;text-transform:uppercase;">Normal · White · 18sp</div>
+    </div>
+    <div style="position:relative;text-align:center;">
+      <div style="font-family:var(--mono);font-weight:700;font-size:34px;color:#FF3333;text-shadow:0 0 12px rgba(255,51,51,0.85);display:inline-block;">−18</div>
+      <div style="font-size:9px;letter-spacing:.2em;color:var(--fade);margin-top:8px;text-transform:uppercase;">Player-hit · Red · 22sp · glow</div>
+    </div>
+    <div style="position:relative;text-align:center;">
+      <div style="font-family:var(--mono);font-weight:700;font-size:28px;color:#33FF99;display:inline-block;">+12</div>
+      <div style="font-size:9px;letter-spacing:.2em;color:var(--fade);margin-top:8px;text-transform:uppercase;">Healing · Green · 18sp</div>
+    </div>
+  </div>
+  <div class="spec-grid" style="margin-top:16px;">
+    <div class="spec-block">
+      <h4>Detection logic</h4>
+      <ul>
+        <li><b>Crit:</b> <code>d.isCrit == true</code> → XpYellow, 54px, bold, rotate −6°, glow</li>
+        <li><b>Player-hit:</b> <code>d.color.red &gt; 0.85 &amp;&amp; d.color.green &lt; 0.30</code> → HealthRed, 44px, red glow</li>
+        <li><b>Healing:</b> <code>d.color.green &gt; 0.85 &amp;&amp; d.color.red &lt; 0.40</code> → StaminaGreen, 36px</li>
+        <li><b>Normal:</b> everything else → TextPrimary, 36px, no glow</li>
+      </ul>
+    </div>
+    <div class="spec-block">
+      <h4>Animation</h4>
+      <ul>
+        <li>Pop-in: scale <code>1.3→1.0</code> over first 18% of lifetime</li>
+        <li>Fade-out: alpha <code>1.0→0.0</code> over last 40% of lifetime</li>
+        <li>Y-rise driven by GameLoop (unchanged, <code>d.y</code> already moves upward)</li>
+        <li>TTL: <code>d.maxLife</code> = 0.8s (unchanged from GameLoop)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 05 HUD LAYOUT ───────────────────────────────────────────────────────── -->
+<div class="sec">
+  <div class="sec-head">
+    <h2><span class="n">05</span> HUD Layout</h2>
+    <span class="meta">Landscape reference · labels A–F</span>
+  </div>
+  <div class="hud-shell">
+    <div class="hud-frame">
+      <div class="ent player"></div>
+      <div class="ent en a"></div><div class="ent en b"></div><div class="ent en c"></div>
+      <div class="dmg crit">347!</div>
+      <div class="dmg normal">42</div>
+      <div class="dmg phit">−18</div>
+
+      <div class="hud-tl">
+        <div class="bar-row">
+          <span class="bar-icon"><svg viewBox="0 0 64 64" fill="none"><path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="3" stroke-linejoin="round" fill="rgba(255,51,51,0.20)"/></svg></span>
+          <div class="bar" style="--g:linear-gradient(90deg,#B300FF,#FF3333);--sh:rgba(255,51,51,0.4);"><div class="fill" style="width:72%"></div><div class="ticks"></div></div>
+          <span class="bar-label">72/100</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-icon"><svg viewBox="0 0 64 64" fill="none"><path d="M36 8 L18 34 L28 34 L24 56 L46 28 L34 28 L40 8 Z" stroke="#33FF99" stroke-width="3" stroke-linejoin="round" fill="rgba(51,255,153,0.20)"/></svg></span>
+          <div class="bar" style="--g:linear-gradient(90deg,#33FF99,#00FFFF);--sh:rgba(51,255,153,0.4);"><div class="fill" style="width:48%"></div><div class="ticks"></div></div>
+          <span class="bar-label">48/100</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-icon"><svg viewBox="0 0 64 64" fill="none"><path d="M32 6 L48 22 L40 56 L24 56 L16 22 Z" stroke="#B300FF" stroke-width="3" stroke-linejoin="round" fill="rgba(179,0,255,0.25)"/></svg></span>
+          <div class="bar" style="--g:linear-gradient(90deg,#FFCC00,#FF9900);--sh:rgba(255,204,0,0.4);height:5px;"><div class="fill" style="width:34%"></div></div>
+          <span class="bar-label" style="color:#FFCC00;">LV 7</span>
+        </div>
+        <div class="wpn-row">
+          <div class="wpn-slot">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M32 4 L37 8 L37 44 L32 50 L27 44 L27 8 Z" stroke="#00FFFF" stroke-width="3" stroke-linejoin="round" fill="rgba(0,255,255,0.15)"/><line x1="16" y1="44" x2="48" y2="44" stroke="#00FFFF" stroke-width="3" stroke-linecap="round"/><rect x="29" y="44" width="6" height="14" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.2)"/></svg>
+            <span class="lv">L4</span>
+          </div>
+          <div class="wpn-slot">
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="12" cy="20" r="3" stroke="#FF00AA" stroke-width="2.5" fill="rgba(255,0,170,0.3)"/><circle cx="32" cy="14" r="3" stroke="#FF00AA" stroke-width="2.5" fill="rgba(255,0,170,0.3)"/><circle cx="50" cy="32" r="3" stroke="#FF00AA" stroke-width="2.5" fill="rgba(255,0,170,0.3)"/><path d="M14 20 L20 16 L24 22 L30 14 M35 14 L42 22 L46 18 L50 30" stroke="#FF00AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            <span class="lv">L2</span>
+          </div>
+          <div class="wpn-slot empty">
+            <svg viewBox="0 0 24 24" fill="none"><line x1="12" y1="6" x2="12" y2="18" stroke="#8A8AA8" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="12" x2="18" y2="12" stroke="#8A8AA8" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-tr">
+        <div class="wave-num"><span class="lbl">Wave</span><span class="n">07</span><span class="sep">/</span><span class="tot">12</span></div>
+        <div class="biome">CORRUPTED TEMPLE</div>
+        <div class="timer">02:34</div>
+        <div class="up-row">
+          <div class="up-slot gold"><svg viewBox="0 0 64 64"><path d="M32 6 L36 26 L56 32 L36 38 L32 58 L28 38 L8 32 L28 26 Z" stroke="#FFAA00" stroke-width="3" stroke-linejoin="round" fill="rgba(255,170,0,0.3)"/></svg></div>
+          <div class="up-slot pur"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" stroke="#B300FF" stroke-width="3" fill="rgba(179,0,255,0.25)"/></svg></div>
+          <div class="up-slot" style="border-color:var(--cyan)"><svg viewBox="0 0 64 64"><path d="M22 16 L36 32 L22 48 M34 12 L52 32 L34 52" stroke="#00FFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          <div class="up-slot" style="border-color:var(--cyan)"><svg viewBox="0 0 64 64"><path d="M16 14 L16 36 Q16 50 32 50 Q48 50 48 36 L48 14 L40 14 L40 36 Q40 42 32 42 Q24 42 24 36 L24 14 Z" stroke="#00FFFF" stroke-width="3" stroke-linejoin="round"/></svg></div>
+          <div class="up-slot empty"></div>
+          <div class="up-slot empty"></div>
+          <div class="up-slot empty"></div>
+          <div class="up-slot empty"></div>
+        </div>
+      </div>
+
+      <div class="hud-bl"><div class="joystick"></div></div>
+      <div class="hud-br">
+        <div class="dodge-btn">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M10 16 L24 32 L10 48" stroke="#00FFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.3"/>
+            <path d="M22 16 L36 32 L22 48" stroke="#00FFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.65"/>
+            <path d="M34 12 L52 32 L34 52" stroke="#00FFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="rgba(0,255,255,0.18)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hud-foot">HUD reference · landscape</div>
+
+      <!-- Annotations -->
+      <div class="cal-dot" style="left:46%;top:19%"></div>
+      <div class="callout" style="left:3%;top:4%;">A<span class="sub">Stat bars · 22px icon + 9px bar</span></div>
+      <div class="cal-line" style="left:3%;top:19%;width:43%;height:1px;"></div>
+
+      <div class="cal-dot" style="left:37%;top:50%"></div>
+      <div class="callout" style="left:3%;top:42%;">B<span class="sub">Weapon slots · 42px · SVG icon</span></div>
+      <div class="cal-line" style="left:3%;top:50%;width:34%;height:1px;"></div>
+
+      <div class="cal-dot" style="right:18%;top:11%"></div>
+      <div class="callout" style="right:1%;top:22%;">C<span class="sub">Wave + biome · mono · cyan glow</span></div>
+      <div class="cal-line" style="right:19%;top:11%;width:1px;height:11%;"></div>
+
+      <div class="cal-dot" style="right:18%;top:42%"></div>
+      <div class="callout" style="right:1%;top:52%;">D<span class="sub">Upgrade slots · rarity border</span></div>
+      <div class="cal-line" style="right:19%;top:42%;width:1px;height:10%;"></div>
+
+      <div class="cal-dot" style="right:8%;bottom:18%"></div>
+      <div class="callout" style="right:1%;bottom:50%;">E<span class="sub">Dodge · 82px circle · pulse</span></div>
+      <div class="cal-line" style="right:9%;bottom:18%;width:1px;height:32%;"></div>
+
+      <div class="cal-dot" style="left:30%;top:36%"></div>
+      <div class="callout" style="left:30%;top:18%;">F<span class="sub">Damage numbers · per-type style</span></div>
+      <div class="cal-line" style="left:31%;top:22%;width:1px;height:14%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 06 INTEGRATION CHECKLIST ──────────────────────────────────────────── -->
+<div class="sec">
+  <div class="sec-head">
+    <h2><span class="n">06</span> Integration Patches</h2>
+    <span class="meta">4 files · 0 gameplay edits</span>
+  </div>
+
+  <div style="background:var(--bg4);border:1px solid var(--hair);border-radius:6px;overflow:hidden;">
+    <table class="patch-table">
+      <thead><tr><th>File</th><th>Function / Location</th><th>Change</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="file">ui/components/Icons.kt</td>
+          <td class="fn">— (new file)</td>
+          <td class="desc">All 18 icons + <code>drawWeaponIcon(WeaponType)</code> dispatch. Drop into <code>ui/components/</code>.</td>
+          <td><span class="tag new">NEW</span></td>
+        </tr>
+        <tr>
+          <td class="file">ui/components/HealthBar.kt</td>
+          <td class="fn">HealthBar { }</td>
+          <td class="desc">Wrap bar in <code>Row</code>; prepend 22dp <code>Canvas { drawHealthIcon(…) }</code></td>
+          <td><span class="tag mod">MOD</span></td>
+        </tr>
+        <tr>
+          <td class="file">ui/components/HealthBar.kt</td>
+          <td class="fn">StaminaBar { }</td>
+          <td class="desc">Same pattern: prepend 22dp <code>Canvas { drawStaminaIcon(…) }</code></td>
+          <td><span class="tag mod">MOD</span></td>
+        </tr>
+        <tr>
+          <td class="file">ui/screens/GameScreen.kt</td>
+          <td class="fn">WeaponSlotsRow { }</td>
+          <td class="desc">Replace inner <code>Canvas + Text</code> with <code>Canvas { drawWeaponIconByName(slot.displayName, …) }</code></td>
+          <td><span class="tag mod">MOD</span></td>
+        </tr>
+        <tr>
+          <td class="file">ui/screens/GameScreen.kt</td>
+          <td class="fn">drawDamageNumber(d)</td>
+          <td class="desc">Crit → yellow 54px +glow +tilt. Player-hit → red 44px +glow. Healing → green. Normal → white.</td>
+          <td><span class="tag mod">MOD</span></td>
+        </tr>
+        <tr>
+          <td class="file">ui/screens/GameScreen.kt</td>
+          <td class="fn">WorldCanvas · xpOrbs forEach</td>
+          <td class="desc">Replace 3× <code>drawCircle</code> with <code>drawXpOrbGem(o.x, o.y, o.r, pulse)</code></td>
+          <td><span class="tag mod">MOD</span></td>
+        </tr>
+        <tr>
+          <td class="file">ui/screens/GameScreen.kt</td>
+          <td class="fn">PauseStatsPanel · StatRow</td>
+          <td class="desc">Add optional icon lambda; pass stat icon draw call per row (see <code>GameScreen_patches.kt §D</code>).</td>
+          <td><span class="tag mod">MOD</span></td>
+        </tr>
+        <tr style="background:rgba(255,255,255,0.01);">
+          <td class="file" style="color:var(--fade);">game/Enemy.kt</td>
+          <td class="fn" style="color:var(--fade);">—</td>
+          <td class="desc" style="color:var(--fade);">Untouched</td>
+          <td><span class="tag nop">NO-OP</span></td>
+        </tr>
+        <tr style="background:rgba(255,255,255,0.01);">
+          <td class="file" style="color:var(--fade);">game/Player.kt · GameLoop.kt · Weapon.kt · CollisionDetector.kt · PlayerStats.kt</td>
+          <td class="fn" style="color:var(--fade);">—</td>
+          <td class="desc" style="color:var(--fade);">Untouched — zero gameplay edits</td>
+          <td><span class="tag nop">NO-OP</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spec-grid" style="margin-top:16px;">
+    <div class="spec-block">
+      <h4>Handoff files in sprites/</h4>
+      <ul>
+        <li><b>Icons.kt</b> — all paths + draw helpers; copy to <code>ui/components/</code></li>
+        <li><b>HealthBar_patched.kt</b> — full drop-in replacement for <code>HealthBar.kt</code></li>
+        <li><b>GameScreen_patches.kt</b> — 4 annotated patches (A/B/C/D) for <code>GameScreen.kt</code></li>
+        <li><b>ASSET_MANIFEST.json</b> — sprite sheet spec for all 82 PNGs</li>
+        <li><b>INTEGRATION_GUIDE.md</b> — SpriteSheet.kt scaffold + state machine</li>
+      </ul>
+    </div>
+    <div class="spec-block">
+      <h4>Import additions needed in GameScreen.kt</h4>
+      <ul>
+        <li><code>import com.yourgame.ui.components.drawWeaponIconByName</code></li>
+        <li><code>import com.yourgame.ui.components.drawXpOrbGem</code></li>
+        <li><code>import com.yourgame.ui.components.drawSoulFlame</code></li>
+        <li><code>import com.yourgame.ui.components.drawDamageIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawAttackSpeedIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawCritChanceIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawCritDamageIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawMoveSpeedIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawPickupRangeIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawXpBonusIcon</code></li>
+        <li><code>import com.yourgame.ui.components.drawDodgeIcon</code></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>

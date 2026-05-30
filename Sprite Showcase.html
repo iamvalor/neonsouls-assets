@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprite Asset Viewer — MOBS &amp; CHARACTERS</title>
+<style>
+:root {
+  --bg:     #05050A;
+  --bg2:    #0B0B14;
+  --bg3:    #12121E;
+  --border: rgba(80,80,140,0.25);
+  --text:   #B0B0C8;
+  --dim:    #505060;
+  --accent: #4466FF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Courier New',monospace;}
+
+/* ── Header ── */
+header{
+  display:flex;align-items:center;gap:16px;
+  padding:18px 28px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+}
+header h1{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#7080B0;}
+header .badge{
+  font-size:10px;letter-spacing:2px;padding:3px 8px;
+  border:1px solid var(--border);color:var(--dim);
+}
+
+/* ── Tabs ── */
+nav{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);padding:0 28px;
+}
+nav button{
+  font:11px/1 'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;
+  padding:12px 20px;background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--dim);cursor:pointer;transition:all 0.15s;
+}
+nav button:hover{color:var(--text);}
+nav button.active{color:#DDEEFF;border-bottom-color:var(--accent);}
+
+/* ── Content area ── */
+main{padding:28px;overflow-y:auto;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ── Section label ── */
+.section-label{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--dim);margin-bottom:20px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── Cards grid ── */
+.grid{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:40px;}
+
+/* ── Entity Card ── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  width:280px;flex-shrink:0;
+  display:flex;flex-direction:column;
+}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px 8px;border-bottom:1px solid var(--border);
+}
+.card-name{font-size:10px;letter-spacing:2px;text-transform:uppercase;}
+.card-type{font-size:9px;letter-spacing:1px;color:var(--dim);}
+
+/* Anim selector tabs */
+.anim-tabs{
+  display:flex;border-bottom:1px solid var(--border);
+}
+.anim-tabs button{
+  flex:1;font:9px/1 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase;
+  padding:7px 2px;background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--dim);cursor:pointer;transition:all 0.12s;
+}
+.anim-tabs button:hover{color:var(--text);}
+.anim-tabs button.active{border-bottom-color:currentColor;}
+
+/* Canvas preview */
+.preview-wrap{
+  display:flex;align-items:center;justify-content:center;
+  padding:16px 12px;
+  background:
+    linear-gradient(45deg,#0D0D18 25%,transparent 25%) -8px 0,
+    linear-gradient(-45deg,#0D0D18 25%,transparent 25%) -8px 0,
+    linear-gradient(45deg,transparent 75%,#0D0D18 75%),
+    linear-gradient(-45deg,transparent 75%,#0D0D18 75%);
+  background-size:16px 16px;background-color:#060610;
+}
+.preview-wrap canvas{image-rendering:pixelated;}
+
+/* Strip preview */
+.strip-wrap{
+  padding:8px 12px;border-top:1px solid var(--border);
+  background:var(--bg);
+  display:flex;align-items:center;gap:8px;
+}
+.strip-wrap span{font-size:8px;letter-spacing:1px;color:var(--dim);white-space:nowrap;}
+.strip-wrap img{
+  image-rendering:pixelated;
+  height:24px;width:auto;max-width:160px;object-fit:contain;
+  border:1px solid var(--border);
+}
+
+/* Card footer */
+.card-footer{
+  padding:7px 12px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.fps-label{font-size:9px;color:var(--dim);}
+.frames-label{font-size:9px;color:var(--dim);}
+
+/* ── Pickup cards ── */
+.pickup-card{
+  background:var(--bg2);border:1px solid var(--border);
+  width:200px;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;
+  padding:20px;gap:12px;
+}
+.pickup-card canvas{image-rendering:pixelated;}
+.pickup-name{font-size:10px;letter-spacing:2px;text-transform:uppercase;}
+.pickup-info{font-size:9px;color:var(--dim);text-align:center;line-height:1.6;}
+
+/* ── Color accent per character ── */
+.color-riven     { color:#FF4444; }
+.color-blood     { color:#CC44FF; }
+.color-phantom   { color:#44AAFF; }
+.color-void      { color:#44FFCC; }
+.color-slime     { color:#76FF03; }
+.color-skeleton  { color:#C8B090; }
+.color-archer    { color:#8B6914; }
+.color-mage      { color:#AA44FF; }
+.color-knight    { color:#FFAA22; }
+.color-ghost     { color:#88AAFF; }
+.color-bomber    { color:#FF4422; }
+.color-add       { color:#FF2244; }
+.color-shield    { color:#FFAA22; }
+.color-dark      { color:#FF3333; }
+.color-fire      { color:#FF6600; }
+.color-ice       { color:#44CCFF; }
+.color-xp        { color:#FFDD00; }
+.color-soul      { color:#AA80FF; }
+
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sprite Asset Viewer</h1>
+  <div class="badge">82 sheets &nbsp;·&nbsp; 4 characters &nbsp;·&nbsp; 12 enemies &nbsp;·&nbsp; 2 pickups</div>
+</header>
+
+<nav>
+  <button class="active" onclick="setTab('characters',this)">Characters</button>
+  <button onclick="setTab('enemies',this)">Normal Enemies</button>
+  <button onclick="setTab('bosses',this)">Bosses</button>
+  <button onclick="setTab('pickups',this)">Pickups</button>
+  <button onclick="setTab('hud',this)">HUD Icons</button>
+</nav>
+
+<main>
+
+<!-- ══ CHARACTERS ══ -->
+<div id="tab-characters" class="tab-content active">
+  <div class="section-label">Player Characters — 96×96px · 5 animations each</div>
+  <div class="grid" id="grid-characters"></div>
+</div>
+
+<!-- ══ NORMAL ENEMIES ══ -->
+<div id="tab-enemies" class="tab-content">
+  <div class="section-label">Normal Enemies — 64×64px · 5 animations each</div>
+  <div class="grid" id="grid-enemies"></div>
+</div>
+
+<!-- ══ BOSSES ══ -->
+<div id="tab-bosses" class="tab-content">
+  <div class="section-label">Bosses — 96×96px · 5 animations · 16-frame death</div>
+  <div class="grid" id="grid-bosses"></div>
+</div>
+
+<!-- ══ PICKUPS ══ -->
+<div id="tab-hud" class="tab-content">
+  <div class="section-label">HUD &amp; Icons — stat icons · weapon slots · damage numbers · pickup visuals</div>
+
+  <!-- Stat icons row -->
+  <div class="section-label" style="margin-top:0;margin-bottom:12px;color:#4466FF;">Stat Icons — 22px in HUD bars · 32px in pause panel</div>
+  <div id="grid-hud-stats" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px;"></div>
+
+  <!-- Weapon icons row -->
+  <div class="section-label" style="margin-top:0;margin-bottom:12px;color:#4466FF;">Weapon Icons — 42px slots · 64px upgrade cards</div>
+  <div id="grid-hud-weapons" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px;"></div>
+
+  <!-- Damage number samples -->
+  <div class="section-label" style="margin-top:0;margin-bottom:12px;color:#4466FF;">Damage Number Styles</div>
+  <div style="background:#060610;border:1px solid rgba(80,80,140,0.25);padding:28px 36px;display:flex;gap:48px;align-items:flex-end;margin-bottom:32px;border-radius:4px;">
+    <div style="text-align:center;">
+      <div style="font-family:'Courier New',monospace;font-weight:700;font-size:42px;color:#FFCC00;text-shadow:0 0 14px rgba(255,204,0,0.85);transform:rotate(-6deg);display:inline-block;margin-bottom:8px;">347!</div>
+      <div style="font-size:9px;letter-spacing:2px;color:#505060;text-transform:uppercase;">Crit · Yellow · 28sp · −6°</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:'Courier New',monospace;font-weight:700;font-size:28px;color:#EDEDFF;display:inline-block;margin-bottom:8px;">42</div>
+      <div style="font-size:9px;letter-spacing:2px;color:#505060;text-transform:uppercase;">Normal · White · 18sp</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:'Courier New',monospace;font-weight:700;font-size:34px;color:#FF3333;text-shadow:0 0 12px rgba(255,51,51,0.85);display:inline-block;margin-bottom:8px;">−18</div>
+      <div style="font-size:9px;letter-spacing:2px;color:#505060;text-transform:uppercase;">Player-hit · Red · 22sp</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:'Courier New',monospace;font-weight:700;font-size:28px;color:#33FF99;display:inline-block;margin-bottom:8px;">+12</div>
+      <div style="font-size:9px;letter-spacing:2px;color:#505060;text-transform:uppercase;">Healing · Green · 18sp</div>
+    </div>
+  </div>
+
+  <!-- Patch files -->
+  <div class="section-label" style="margin-top:0;margin-bottom:12px;color:#4466FF;">Handoff Files — copy to project</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+    <div style="background:#0B0B14;border:1px solid rgba(80,80,140,0.25);padding:14px 16px;border-radius:4px;">
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#00FFFF;margin-bottom:6px;">Icons.kt</div>
+      <div style="font-size:9px;color:#505060;line-height:1.6;">All 18 SVG icon draw helpers. Copy to <code style="color:#4466FF;">ui/components/</code></div>
+    </div>
+    <div style="background:#0B0B14;border:1px solid rgba(80,80,140,0.25);padding:14px 16px;border-radius:4px;">
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#00FFFF;margin-bottom:6px;">HealthBar_patched.kt</div>
+      <div style="font-size:9px;color:#505060;line-height:1.6;">Drop-in replacement for HealthBar.kt with heart + bolt icons.</div>
+    </div>
+    <div style="background:#0B0B14;border:1px solid rgba(80,80,140,0.25);padding:14px 16px;border-radius:4px;">
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#00FFFF;margin-bottom:6px;">GameScreen_patches.kt</div>
+      <div style="font-size:9px;color:#505060;line-height:1.6;">4 annotated drop-ins: WeaponSlotsRow, drawDamageNumber, XpOrb draw, PauseStatsPanel.</div>
+    </div>
+  </div>
+  <div style="margin-top:10px;background:#0B0B14;border:1px solid rgba(80,80,140,0.25);padding:12px 16px;border-radius:4px;font-size:9px;color:#505060;line-height:1.7;">
+    <span style="color:#00FFFF;letter-spacing:2px;text-transform:uppercase;font-size:9px;">Open HUD Icons.html</span> for the full interactive spec with live SVG previews, HUD mockup, damage number examples, and the complete integration checklist.
+  </div>
+</div>
+
+<div id="tab-pickups" class="tab-content">
+  <div class="section-label">Pickups — 24×24px · animated sprite sheets</div>
+  <div class="grid" id="grid-pickups"></div>
+</div>
+
+</main>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const CHAR_ANIMS  = [
+  {n:'idle',frames:6,fps:12,loop:true},
+  {n:'walk',frames:8,fps:12,loop:true},
+  {n:'dodge',frames:6,fps:12,loop:false},
+  {n:'hit',frames:4,fps:15,loop:false},
+  {n:'death',frames:8,fps:10,loop:false},
+];
+const ENEMY_ANIMS = [
+  {n:'idle',frames:4,fps:12,loop:true},
+  {n:'walk',frames:6,fps:12,loop:true},
+  {n:'attack',frames:6,fps:15,loop:false},
+  {n:'hit',frames:4,fps:15,loop:false},
+  {n:'death',frames:6,fps:10,loop:false},
+];
+const BOSS_ANIMS  = [
+  {n:'idle',frames:6,fps:12,loop:true},
+  {n:'walk',frames:8,fps:12,loop:true},
+  {n:'attack',frames:8,fps:15,loop:false},
+  {n:'hit',frames:6,fps:15,loop:false},
+  {n:'death',frames:16,fps:10,loop:false},
+];
+
+const CHARACTERS = [
+  {id:'riven_scar',    label:'Riven Scar',    color:'riven',   frameSize:96, scale:3, anims:CHAR_ANIMS,  path:'sprites/characters/riven_scar'},
+  {id:'blood_architect',label:'Blood Architect',color:'blood', frameSize:96, scale:3, anims:CHAR_ANIMS,  path:'sprites/characters/blood_architect'},
+  {id:'phantom_note',  label:'Phantom Note',  color:'phantom', frameSize:96, scale:3, anims:CHAR_ANIMS,  path:'sprites/characters/phantom_note'},
+  {id:'void_walker',   label:'Void Walker',   color:'void',    frameSize:96, scale:3, anims:CHAR_ANIMS,  path:'sprites/characters/void_walker'},
+];
+const NORM_ENEMIES = [
+  {id:'slime',        label:'Slime',         color:'slime',   frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/slime'},
+  {id:'skeleton',     label:'Skeleton',      color:'skeleton',frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/skeleton'},
+  {id:'archer',       label:'Archer',        color:'archer',  frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/archer'},
+  {id:'mage',         label:'Mage',          color:'mage',    frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/mage'},
+  {id:'knight',       label:'Knight',        color:'knight',  frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/knight'},
+  {id:'ghost',        label:'Ghost',         color:'ghost',   frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/ghost'},
+  {id:'bomber',       label:'Bomber',        color:'bomber',  frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/bomber'},
+  {id:'add',          label:'Add (Demon)',   color:'add',     frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/add'},
+  {id:'shield_bearer',label:'Shield Bearer', color:'shield',  frameSize:64, scale:4, anims:ENEMY_ANIMS, path:'sprites/enemies/shield_bearer'},
+];
+const BOSSES = [
+  {id:'dark_knight',  label:'Dark Knight',   color:'dark',    frameSize:96, scale:3, anims:BOSS_ANIMS,  path:'sprites/enemies/dark_knight'},
+  {id:'fire_demon',   label:'Fire Demon',    color:'fire',    frameSize:96, scale:3, anims:BOSS_ANIMS,  path:'sprites/enemies/fire_demon'},
+  {id:'ice_golem',    label:'Ice Golem',     color:'ice',     frameSize:96, scale:3, anims:BOSS_ANIMS,  path:'sprites/enemies/ice_golem'},
+];
+
+// ── Animation engine ──────────────────────────────────────────────────────────
+const players = {}; // id → { canvas, img, frameSize, fps, loop, totalFrames, frame, lastTime }
+
+function createPlayer(id, canvas, img, frameSize, fps, totalFrames, loop) {
+  players[id] = { canvas, img, frameSize, fps, loop, totalFrames, frame:0, lastTime:0 };
+}
+
+let rafRunning = false;
+function tick(now) {
+  for (const pl of Object.values(players)) {
+    if (!pl.img || !pl.img.complete) continue;
+    const elapsed = now - pl.lastTime;
+    const frameDur = 1000 / pl.fps;
+    if (elapsed >= frameDur) {
+      pl.lastTime = now;
+      if (pl.loop) {
+        pl.frame = (pl.frame + 1) % pl.totalFrames;
+      } else {
+        pl.frame = Math.min(pl.frame + 1, pl.totalFrames - 1);
+      }
+    }
+    const ctx = pl.canvas.getContext('2d');
+    const w = pl.canvas.width, h = pl.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pl.img, pl.frame * pl.frameSize, 0, pl.frameSize, pl.frameSize, 0, 0, w, h);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ── Card builder ─────────────────────────────────────────────────────────────
+function buildCard(entity) {
+  const { id, label, color, frameSize, scale, anims, path } = entity;
+  const displayPx = frameSize * scale;
+
+  // image cache: animName → Image
+  const imgs = {};
+  anims.forEach(a => {
+    const img = new Image();
+    img.src = `${path}/${a.n}.png`;
+    imgs[a.n] = img;
+  });
+
+  let activeAnim = anims[0];
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  // header
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="card-name color-${color}">${label}</span>
+      <span class="card-type">${frameSize}px · ${anims.length} anims</span>
+    </div>
+    <div class="anim-tabs" id="tabs-${id}"></div>
+    <div class="preview-wrap">
+      <canvas id="canvas-${id}" width="${displayPx}" height="${displayPx}"></canvas>
+    </div>
+    <div class="strip-wrap">
+      <span>strip</span>
+      <img id="strip-${id}" src="${path}/${anims[0].n}.png" alt="strip">
+    </div>
+    <div class="card-footer">
+      <span class="fps-label" id="fps-${id}">12 fps</span>
+      <span class="frames-label" id="frames-${id}">${anims[0].frames} frames</span>
+    </div>
+  `;
+
+  // anim buttons
+  const tabsEl = card.querySelector(`#tabs-${id}`);
+  anims.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = a.n;
+    btn.className = i === 0 ? 'active' : '';
+    if (i === 0) btn.style.color = `var(--text)`;
+    btn.onclick = () => {
+      tabsEl.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.style.color=''; });
+      btn.classList.add('active');
+      btn.style.color = 'var(--text)';
+      activeAnim = a;
+      const pl = players[id];
+      if (pl) { pl.img = imgs[a.n]; pl.fps = a.fps; pl.loop = a.loop; pl.totalFrames = a.frames; pl.frame = 0; pl.lastTime = 0; }
+      card.querySelector(`#strip-${id}`).src = `${path}/${a.n}.png`;
+      card.querySelector(`#fps-${id}`).textContent = `${a.fps} fps`;
+      card.querySelector(`#frames-${id}`).textContent = `${a.frames} frames`;
+    };
+    tabsEl.appendChild(btn);
+  });
+
+  // register player after DOM inserted (canvas available next frame)
+  requestAnimationFrame(() => {
+    const canvas = document.getElementById(`canvas-${id}`);
+    if (canvas) createPlayer(id, canvas, imgs[anims[0].n], frameSize, anims[0].fps, anims[0].frames, anims[0].loop);
+  });
+
+  return card;
+}
+
+// ── Pickup card ───────────────────────────────────────────────────────────────
+function buildPickupCard(name, label, color, frames, fps, stripW) {
+  const displayPx = 24 * 6;
+  const card = document.createElement('div');
+  card.className = 'pickup-card';
+  card.innerHTML = `
+    <div class="pickup-name color-${color}">${label}</div>
+    <canvas id="canvas-${name}" width="${displayPx}" height="${displayPx}"></canvas>
+    <div class="pickup-info">${frames} frames · ${fps} fps · 24×24px<br>${stripW}×24 strip</div>
+    <img src="sprites/pickups/${name}.png" style="image-rendering:pixelated;height:24px;border:1px solid var(--border);" alt="strip">
+  `;
+  requestAnimationFrame(() => {
+    const canvas = document.getElementById(`canvas-${name}`);
+    if (!canvas) return;
+    const img = new Image();
+    img.src = `sprites/pickups/${name}.png`;
+    createPlayer(name, canvas, img, 24, fps, frames, true);
+  });
+  return card;
+}
+
+// ── Populate grids ───────────────────────────────────────────────────────────
+const gc = document.getElementById('grid-characters');
+CHARACTERS.forEach(e => gc.appendChild(buildCard(e)));
+
+const ge = document.getElementById('grid-enemies');
+NORM_ENEMIES.forEach(e => ge.appendChild(buildCard(e)));
+
+const gb = document.getElementById('grid-bosses');
+BOSSES.forEach(e => gb.appendChild(buildCard(e)));
+
+const gp = document.getElementById('grid-pickups');
+gp.appendChild(buildPickupCard('xp_orb','XP Orb','xp',8,12,192));
+gp.appendChild(buildPickupCard('soul','Soul','soul',6,12,144));
+
+// ── Populate HUD tab ─────────────────────────────────────────────────────
+const HUD_STATS = [
+  {label:'Health',      sub:'drawHealthIcon',      color:'#FF3333', svg:`<path d="M32 52 L14 32 Q8 24 14 18 Q22 12 32 22 Q42 12 50 18 Q56 24 50 32 Z" stroke="#FF3333" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,51,51,0.10)"/><path d="M22 24 L28 30 L26 36" stroke="#FF3333" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>`},
+  {label:'Stamina',     sub:'drawStaminaIcon',      color:'#33FF99', svg:`<path d="M36 8 L18 34 L28 34 L24 56 L46 28 L34 28 L40 8 Z" stroke="#33FF99" stroke-width="2.5" stroke-linejoin="round" fill="rgba(51,255,153,0.10)"/>`},
+  {label:'Damage',      sub:'drawDamageIcon',        color:'#00FFFF', svg:`<path d="M32 6 L36 10 L36 42 L32 46 L28 42 L28 10 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/><line x1="20" y1="42" x2="44" y2="42" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="42" x2="32" y2="56" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/>`},
+  {label:'Atk Speed',   sub:'drawAttackSpeedIcon',   color:'#00FFFF', svg:`<path d="M18 52 L46 24 L54 16 L50 26 L22 54 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.12)"/><path d="M10 38 Q20 32 30 32" stroke="#00FFFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/><path d="M8 28 Q18 22 28 22" stroke="#00FFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>`},
+  {label:'Move Speed',  sub:'drawMoveSpeedIcon',      color:'#33FF99', svg:`<path d="M14 38 L14 16 L26 16 L26 28 L42 28 L50 38 L50 48 L14 48 Z" stroke="#33FF99" stroke-width="2.5" stroke-linejoin="round" fill="rgba(51,255,153,0.08)"/><line x1="18" y1="48" x2="18" y2="54" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/><line x1="30" y1="48" x2="30" y2="54" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/><line x1="42" y1="48" x2="42" y2="54" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round"/>`},
+  {label:'Pickup Rng',  sub:'drawPickupRangeIcon',    color:'#00FFFF', svg:`<path d="M16 14 L16 36 Q16 50 32 50 Q48 50 48 36 L48 14 L40 14 L40 36 Q40 42 32 42 Q24 42 24 36 L24 14 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.06)"/><rect x="16" y="14" width="8" height="8" fill="#FF3333"/><rect x="40" y="14" width="8" height="8" fill="#00FFFF"/>`},
+  {label:'Crit Chance', sub:'drawCritChanceIcon',     color:'#FFCC00', svg:`<circle cx="32" cy="32" r="20" stroke="#FFCC00" stroke-width="2.5" fill="none"/><circle cx="32" cy="32" r="12" stroke="#FFCC00" stroke-width="2" fill="none" opacity="0.7"/><circle cx="32" cy="32" r="4" fill="#FFCC00"/><line x1="32" y1="6" x2="32" y2="14" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="50" x2="32" y2="58" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/><line x1="6" y1="32" x2="14" y2="32" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="32" x2="58" y2="32" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round"/>`},
+  {label:'Crit Damage', sub:'drawCritDamageIcon',     color:'#FFCC00', svg:`<path d="M32 6 L36 26 L56 32 L36 38 L32 58 L28 38 L8 32 L28 26 Z" stroke="#FFCC00" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,204,0,0.12)"/><circle cx="32" cy="32" r="3" fill="#FFCC00"/>`},
+  {label:'XP Bonus',    sub:'drawXpBonusIcon',         color:'#B300FF', svg:`<path d="M32 6 L48 22 L40 56 L24 56 L16 22 Z" stroke="#B300FF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(179,0,255,0.15)"/><line x1="16" y1="22" x2="48" y2="22" stroke="#B300FF" stroke-width="2" opacity="0.8"/><line x1="32" y1="6" x2="32" y2="56" stroke="#B300FF" stroke-width="1.5" opacity="0.5"/>`},
+  {label:'Dodge',       sub:'drawDodgeIcon',            color:'#00FFFF', svg:`<path d="M10 16 L24 32 L10 48" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.25"/><path d="M22 16 L36 32 L22 48" stroke="#00FFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/><path d="M34 12 L52 32 L34 52" stroke="#00FFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/>`},
+];
+
+const HUD_WEAPONS = [
+  {label:'Protocol: Hollow',  sub:'GREATSWORD',       color:'#00FFFF', svg:`<path d="M32 4 L37 8 L37 44 L32 50 L27 44 L27 8 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/><line x1="16" y1="44" x2="48" y2="44" stroke="#00FFFF" stroke-width="3" stroke-linecap="round"/><rect x="29" y="44" width="6" height="14" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.15)"/>`},
+  {label:'Needle.dll',         sub:'NEEDLE_DLL',        color:'#00FFFF', svg:`<line x1="10" y1="54" x2="44" y2="20" stroke="#00FFFF" stroke-width="2.5" stroke-linecap="round"/><rect x="40" y="14" width="14" height="10" transform="rotate(-45 47 19)" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.15)"/><line x1="8" y1="56" x2="14" y2="50" stroke="#00FFFF" stroke-width="3" stroke-linecap="round"/>`},
+  {label:'Ghost Beam',         sub:'LASER_CANNON',      color:'#B300FF', svg:`<rect x="6" y="26" width="16" height="12" stroke="#B300FF" stroke-width="2.5" fill="rgba(179,0,255,0.15)"/><line x1="22" y1="32" x2="56" y2="32" stroke="#B300FF" stroke-width="3" stroke-linecap="round"/><line x1="22" y1="32" x2="52" y2="32" stroke="#FF00AA" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/><path d="M52 26 L60 32 L52 38 Z" stroke="#B300FF" stroke-width="2" fill="rgba(179,0,255,0.3)"/>`},
+  {label:'Echo Wall',          sub:'FORCE_FIELD',       color:'#00FFFF', svg:`<circle cx="32" cy="32" r="6" stroke="#00FFFF" stroke-width="2.5" fill="rgba(0,255,255,0.25)"/><circle cx="32" cy="32" r="14" stroke="#00FFFF" stroke-width="2" fill="none" opacity="0.7" stroke-dasharray="3 2"/><circle cx="32" cy="32" r="22" stroke="#00FFFF" stroke-width="2" fill="none" opacity="0.45" stroke-dasharray="3 2"/><circle cx="32" cy="32" r="28" stroke="#00FFFF" stroke-width="1.5" fill="none" opacity="0.25"/>`},
+  {label:'Plague.exe',         sub:'VIRUS_STRIKE',      color:'#FF00AA', svg:`<path d="M32 6 L52 18 L52 42 L32 54 L12 42 L12 18 Z" stroke="#FF00AA" stroke-width="2.5" stroke-linejoin="round" fill="rgba(255,0,170,0.10)"/><path d="M32 18 L44 25 L44 37 L32 44 L20 37 L20 25 Z" stroke="#FF00AA" stroke-width="1.5" fill="none" opacity="0.6"/><circle cx="32" cy="14" r="1.8" fill="#FF00AA"/><circle cx="48" cy="22" r="1.8" fill="#FF00AA"/><circle cx="48" cy="40" r="1.8" fill="#FF00AA"/><circle cx="32" cy="48" r="1.8" fill="#FF00AA"/><circle cx="16" cy="40" r="1.8" fill="#FF00AA"/><circle cx="16" cy="22" r="1.8" fill="#FF00AA"/>`},
+  {label:'Stack Overflow',     sub:'DIGITAL_NECROSIS',  color:'#33FF99', svg:`<rect x="14" y="42" width="36" height="10" stroke="#33FF99" stroke-width="2.5" fill="rgba(51,255,153,0.10)"/><rect x="16" y="30" width="32" height="10" stroke="#33FF99" stroke-width="2.5" fill="rgba(51,255,153,0.15)"/><rect x="20" y="18" width="24" height="10" stroke="#33FF99" stroke-width="2.5" fill="rgba(51,255,153,0.20)"/><path d="M24 14 L32 6 L40 14" stroke="#33FF99" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`},
+  {label:'Blood.hex',          sub:'BLOOD_HEX',         color:'#FF00AA', svg:`<circle cx="12" cy="20" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/><circle cx="32" cy="14" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/><circle cx="50" cy="32" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/><circle cx="28" cy="48" r="3" stroke="#FF00AA" stroke-width="2" fill="rgba(255,0,170,0.3)"/><path d="M14 20 L20 16 L24 22 L30 14 M35 14 L42 22 L46 18 L50 30 M48 33 L40 40 L34 36 L30 46" stroke="#FF00AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`},
+  {label:'Phantom Dagger',     sub:'THROWING_DAGGER',   color:'#00FFFF', svg:`<path d="M10 54 L8 56 L18 50 L46 22 L52 12 L42 18 L14 46 L8 56 Z" stroke="#00FFFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,255,255,0.10)"/><circle cx="22" cy="50" r="1.5" fill="#00FFFF" opacity="0.7"/><circle cx="16" cy="56" r="1.2" fill="#00FFFF" opacity="0.5"/>`},
+];
+
+function buildIconMiniCard(item) {
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#0B0B14;border:1px solid rgba(80,80,140,0.25);width:130px;flex-shrink:0;padding:0;';
+  card.innerHTML = `
+    <div style="background:#060610;height:72px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(80,80,140,0.18);">
+      <svg viewBox="0 0 64 64" fill="none" width="42" height="42">${item.svg}</svg>
+    </div>
+    <div style="padding:8px 10px 8px;">
+      <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:${item.color};margin-bottom:2px;">${item.label}</div>
+      <div style="font-size:8px;color:#505060;letter-spacing:1px;">${item.sub}</div>
+    </div>
+  `;
+  return card;
+}
+
+const ghs = document.getElementById('grid-hud-stats');
+HUD_STATS.forEach(s => ghs.appendChild(buildIconMiniCard(s)));
+const ghw = document.getElementById('grid-hud-weapons');
+HUD_WEAPONS.forEach(w => ghw.appendChild(buildIconMiniCard(w)));
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+function setTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

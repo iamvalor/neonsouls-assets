@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeonSouls — Asset Preview Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #05050A;
+  --bg2:    #0B0B14;
+  --bg3:    #14141F;
+  --bg4:    #181826;
+  --cyan:   #00FFFF;
+  --purple: #B300FF;
+  --pink:   #FF00AA;
+  --green:  #33FF99;
+  --yellow: #FFCC00;
+  --text:   #EDEDFF;
+  --dim:    #8A8AA8;
+  --fade:   #5E5E78;
+  --hair:   rgba(255,255,255,0.06);
+  --hlit:   rgba(0,255,255,0.14);
+  --mono:   'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background:
+    radial-gradient(900px 600px at 5% 0%,    rgba(0,255,255,0.04),  transparent 60%),
+    radial-gradient(700px 500px at 95% 20%,  rgba(179,0,255,0.04),  transparent 60%),
+    radial-gradient(600px 400px at 50% 100%, rgba(255,0,170,0.025), transparent 60%),
+    var(--bg);
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 64px 48px 120px; }
+
+/* ── Header ── */
+.kicker {
+  font-size: 10px; letter-spacing: .36em; text-transform: uppercase;
+  color: var(--dim); display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.kicker::before {
+  content: ""; width: 8px; height: 8px; flex-shrink: 0;
+  background: var(--cyan); box-shadow: 0 0 12px var(--cyan); border-radius: 1px;
+}
+h1 {
+  font-size: 52px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; line-height: 1.05; margin-bottom: 18px;
+}
+h1 .ac { color: var(--cyan); }
+.lede {
+  font-size: 13px; color: var(--dim); max-width: 680px;
+  line-height: 1.7; margin-bottom: 0;
+}
+.lede code {
+  color: var(--cyan); background: rgba(0,255,255,0.07);
+  padding: 1px 6px; border-radius: 2px;
+}
+
+/* ── Divider ── */
+.rule {
+  border: none; border-top: 1px solid var(--hair);
+  margin: 56px 0 48px;
+}
+
+/* ── Section label ── */
+.sec-label {
+  font-size: 10px; letter-spacing: .36em; text-transform: uppercase;
+  color: var(--cyan); font-weight: 700; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.sec-label .n { color: var(--fade); font-weight: 400; }
+
+/* ── Preview card grid ── */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 56px; }
+@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .wrap { padding: 40px 24px 80px; } h1 { font-size: 36px; } }
+
+.card {
+  background: var(--bg4); border: 1px solid var(--hair); border-radius: 8px;
+  padding: 24px 24px 20px; text-decoration: none; color: inherit;
+  display: flex; flex-direction: column; gap: 12px;
+  position: relative; transition: border-color .18s, transform .18s, box-shadow .18s;
+  overflow: hidden;
+}
+.card::before {
+  content: ""; position: absolute; top: 10px; right: 10px;
+  width: 14px; height: 14px;
+  border-top: 1px solid var(--cyan); border-right: 1px solid var(--cyan);
+  opacity: .3; transition: opacity .18s;
+}
+.card:hover {
+  border-color: var(--hlit);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(0,0,0,.4), 0 0 0 1px rgba(0,255,255,0.08);
+}
+.card:hover::before { opacity: .7; }
+
+/* accent stripe top */
+.card::after {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
+  opacity: .7;
+}
+
+.card-icon {
+  width: 48px; height: 48px; border-radius: 6px;
+  background: var(--bg3); border: 1px solid var(--hair);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon svg { width: 28px; height: 28px; }
+
+.card-title {
+  font-size: 15px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text);
+}
+.card-sub {
+  font-size: 9px; letter-spacing: .24em; text-transform: uppercase;
+  color: var(--fade); margin-top: 2px;
+}
+.card-desc {
+  font-size: 12px; color: var(--dim); line-height: 1.65;
+  flex: 1;
+}
+.card-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--fade); margin-top: 4px;
+}
+.card-meta::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; opacity: .5; flex-shrink: 0;
+}
+.card-meta.live { color: var(--cyan); }
+.card-meta.live::before { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); opacity: 1; }
+
+/* ── Utility links row ── */
+.links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 680px) { .links-grid { grid-template-columns: 1fr; } }
+
+.link-row {
+  background: var(--bg3); border: 1px solid var(--hair); border-radius: 6px;
+  padding: 14px 16px; text-decoration: none; color: inherit;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: border-color .18s;
+}
+.link-row:hover { border-color: rgba(0,255,255,0.2); }
+.link-row .lr-tag {
+  font-size: 9px; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--cyan); font-weight: 700;
+}
+.link-row .lr-name {
+  font-size: 12px; font-weight: 600; letter-spacing: .05em;
+  color: var(--text);
+}
+.link-row .lr-desc {
+  font-size: 10px; color: var(--dim); line-height: 1.55;
+}
+
+/* ── Footer ── */
+.footer {
+  margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--hair);
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 32px; flex-wrap: wrap;
+}
+.footer-left { font-size: 10px; color: var(--fade); line-height: 1.8; }
+.footer-left strong { color: var(--dim); font-weight: 600; }
+.footer-right {
+  font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--fade); text-align: right;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── Header ── -->
+  <div class="kicker">NeonSouls · Asset Preview Hub · Dev Build</div>
+  <h1>VISUAL<br><span class="ac">ASSET</span> HANDOFF</h1>
+  <p class="lede">
+    Live previews for every visual system — sprites, weapon effects, HUD icons, and release notes.
+    All files are self-contained and render directly in the browser.
+    Source: <code>sprites/</code> · <code>handoff/</code> · <code>weapon-fx/</code> · <code>android-drawables/</code>
+  </p>
+
+  <hr class="rule">
+
+  <!-- ── Main previews ── -->
+  <div class="sec-label"><span class="n">01</span> Interactive Previews</div>
+  <div class="grid">
+
+    <!-- Sprite Showcase -->
+    <a class="card" href="Sprite Showcase.html" style="--accent-from: #4466FF; --accent-to: transparent;">
+      <div class="card-icon">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="4" width="8" height="8" stroke="#4466FF" stroke-width="1.5" fill="rgba(68,102,255,0.15)"/>
+          <rect x="16" y="4" width="8" height="8" stroke="#4466FF" stroke-width="1.5" fill="rgba(68,102,255,0.15)"/>
+          <rect x="4" y="16" width="8" height="8" stroke="#4466FF" stroke-width="1.5" fill="rgba(68,102,255,0.15)"/>
+          <rect x="16" y="16" width="8" height="8" stroke="#4466FF" stroke-width="1.5" fill="rgba(68,102,255,0.15)"/>
+          <circle cx="8" cy="8" r="2" fill="#4466FF"/>
+          <circle cx="20" cy="20" r="2" fill="#4466FF"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Sprite Showcase</div>
+        <div class="card-sub">Characters · Enemies · Pickups · HUD</div>
+      </div>
+      <div class="card-desc">
+        Animated sprite viewer for all 82 sprite sheets.
+        4 playable characters × 5 animations, 12 normal enemies × 5 animations,
+        3 bosses × 5 animations, and 2 pickups.
+        Click any animation tab to preview it live at game scale.
+      </div>
+      <div class="card-meta live">Live · 96×96 & 64×64 · Canvas animated</div>
+    </a>
+
+    <!-- Weapon Effects -->
+    <a class="card" href="Weapon Effects.html" style="--accent-from: #00FFFF; --accent-to: transparent;">
+      <div class="card-icon">
+        <svg viewBox="0 0 28 28" fill="none">
+          <path d="M4 14 L10 8 L18 16 L24 10" stroke="#00FFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="10" r="3" stroke="#00FFFF" stroke-width="1.5" fill="rgba(0,255,255,0.2)"/>
+          <line x1="4" y1="20" x2="20" y2="20" stroke="#00FFFF" stroke-width="1" opacity="0.4"/>
+          <line x1="4" y1="23" x2="14" y2="23" stroke="#00FFFF" stroke-width="1" opacity="0.25"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Weapon Effects</div>
+        <div class="card-sub">8 Weapons · Motion spec · Kotlin drop-ins</div>
+      </div>
+      <div class="card-desc">
+        Real-time canvas animations for all 8 attack visuals — slash arcs, laser beams,
+        hex bursts, chain lightning, and more. Includes per-weapon timing tables,
+        keyframe strips, and complete <code style="color:var(--cyan);font-size:11px;">DrawScope</code> Kotlin functions ready to drop in.
+      </div>
+      <div class="card-meta live">Live · Canvas animated · Self-contained</div>
+    </a>
+
+    <!-- HUD Icons -->
+    <a class="card" href="HUD Icons.html" style="--accent-from: #B300FF; --accent-to: transparent;">
+      <div class="card-icon">
+        <svg viewBox="0 0 28 28" fill="none">
+          <path d="M14 3 L16 11 L24 14 L16 17 L14 25 L12 17 L4 14 L12 11 Z" stroke="#B300FF" stroke-width="1.5" stroke-linejoin="round" fill="rgba(179,0,255,0.15)"/>
+          <circle cx="14" cy="14" r="2" fill="#B300FF"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">HUD Icons</div>
+        <div class="card-sub">18 SVG icons · HUD mockup · Integration spec</div>
+      </div>
+      <div class="card-desc">
+        All 18 vector icons — 10 stat icons, 8 weapon icons — rendered at every
+        relevant size. Includes a full live HUD mockup with health bar, stamina bar,
+        weapon slots, wave counter, and annotated integration checklist.
+      </div>
+      <div class="card-meta live">SVG inline · Compose-ready · Kotlin helpers</div>
+    </a>
+
+    <!-- Patch Notes -->
+    <a class="card" href="PATCH_NOTES.md" style="--accent-from: #33FF99; --accent-to: transparent;">
+      <div class="card-icon">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect x="5" y="3" width="18" height="22" rx="2" stroke="#33FF99" stroke-width="1.5" fill="rgba(51,255,153,0.08)"/>
+          <line x1="9" y1="9"  x2="19" y2="9"  stroke="#33FF99" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="9" y1="13" x2="19" y2="13" stroke="#33FF99" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="9" y1="17" x2="15" y2="17" stroke="#33FF99" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Patch Notes</div>
+        <div class="card-sub">v25 May build → current · Full changelog</div>
+      </div>
+      <div class="card-desc">
+        Player-facing changelog covering the full visual overhaul, meta-progression
+        rebuild, combat rebalance, wave structure rework, and all bug fixes since the
+        last stable checkpoint. Rendered by GitHub automatically.
+      </div>
+      <div class="card-meta">Markdown · GitHub-rendered</div>
+    </a>
+
+  </div>
+
+  <!-- ── Utility files ── -->
+  <div class="sec-label"><span class="n">02</span> Source Files</div>
+  <div class="links-grid">
+
+    <a class="link-row" href="sprites/ASSET_MANIFEST.json">
+      <div class="lr-tag">JSON</div>
+      <div class="lr-name">ASSET_MANIFEST.json</div>
+      <div class="lr-desc">v1.2 — frame counts, fps, strip widths, and colours for every sprite.</div>
+    </a>
+
+    <a class="link-row" href="sprites/INTEGRATION_GUIDE.md">
+      <div class="lr-tag">Guide</div>
+      <div class="lr-name">Integration Guide</div>
+      <div class="lr-desc">Step-by-step instructions for wiring sprites into the Android project.</div>
+    </a>
+
+    <a class="link-row" href="handoff/CHARACTER_REDESIGN.md">
+      <div class="lr-tag">Notes</div>
+      <div class="lr-name">Character Redesign</div>
+      <div class="lr-desc">v1.2 redesign notes — Hades-style painted shading and silhouette changes.</div>
+    </a>
+
+    <a class="link-row" href="sprites/Icons.kt">
+      <div class="lr-tag">Kotlin</div>
+      <div class="lr-name">Icons.kt</div>
+      <div class="lr-desc">All 18 SVG draw helpers. Drop into <code style="color:var(--cyan);font-size:10px;">ui/components/</code></div>
+    </a>
+
+    <a class="link-row" href="sprites/HealthBar_patched.kt">
+      <div class="lr-tag">Kotlin</div>
+      <div class="lr-name">HealthBar_patched.kt</div>
+      <div class="lr-desc">Drop-in replacement with heart + bolt icons and gradient fill.</div>
+    </a>
+
+    <a class="link-row" href="sprites/GameScreen_patches.kt">
+      <div class="lr-tag">Kotlin</div>
+      <div class="lr-name">GameScreen_patches.kt</div>
+      <div class="lr-desc">4 annotated drop-ins: WeaponSlotsRow, drawDamageNumber, XpOrb, PauseStatsPanel.</div>
+    </a>
+
+  </div>
+
+  <!-- ── Footer ── -->
+  <div class="footer">
+    <div class="footer-left">
+      <strong>NeonSouls</strong> — Android Kotlin + Compose RPG<br>
+      Assets: 82 sprite sheets · 18 SVG icons · 8 weapon FX · 20 Android drawables<br>
+      Built for direct GitHub Pages hosting — all previews work without a build step.
+    </div>
+    <div class="footer-right">
+      Dev build<br>
+      2026-05-30
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
